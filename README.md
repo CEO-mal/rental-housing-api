@@ -14,6 +14,7 @@ apps/
   common/          shared base errors and the exception handler
   users/           custom user (login by email), roles, JWT auth
   listings/        listings CRUD, status, search, filters, ordering, pagination
+  bookings/        bookings, overlap check, confirm / reject / cancel
 ```
 
 Every app follows the same layered layout:
@@ -101,6 +102,28 @@ Search parameters (all optional, can be combined):
 | `ordering`                | `ordering=-price`                     | `price`, `-price`, `created_at`, `-created_at` (default) |
 | `page`, `page_size`       | `page=2&page_size=20`                 | pagination, max page size 50             |
 
+### Bookings — `/api/bookings/`
+
+| Method | Path              | Access            | Description                                        |
+|--------|-------------------|-------------------|----------------------------------------------------|
+| POST   | ``                | tenant            | `{"listing_id", "check_in", "check_out"}` → `pending` |
+| GET    | ``                | tenant            | own bookings, `?scope=active\|completed\|cancelled` |
+| GET    | `requests/`       | landlord          | bookings of own listings, `?status=pending`, `?listing_id=` |
+| GET    | `{id}/`           | tenant or owner   | booking details                                    |
+| POST   | `{id}/confirm/`   | listing owner     | `pending` → `confirmed`                            |
+| POST   | `{id}/reject/`    | listing owner     | `pending` → `rejected`                             |
+| POST   | `{id}/cancel/`    | tenant            | `pending` / `confirmed` → `cancelled`              |
+
+Business rules:
+
+- check-in not in the past, at most 365 days ahead, stay 1–90 nights;
+- `pending` and `confirmed` bookings block the dates; the check-out day is free for the next guest;
+- parallel requests for the same dates are serialized with a row lock (`SELECT ... FOR UPDATE`) —
+  only one of them can succeed;
+- price per night is copied into the booking, later price changes do not affect it;
+- a `pending` booking can be cancelled until check-in, a `confirmed` one until 2 days before check-in;
+- a booking is *completed* when it is `confirmed` and the check-out date has passed (derived, not stored).
+
 ## Errors
 
 All errors use one format; `details` is present for validation errors:
@@ -116,4 +139,4 @@ All errors use one format; `details` is present for validation errors:
 | 401    | no or invalid token                               |
 | 403    | wrong role or not the owner                       |
 | 404    | object not found or hidden                        |
-| 409    | conflict, e.g. email already registered           |
+| 409    | conflict: email taken, dates booked, wrong status change, deadline passed |
