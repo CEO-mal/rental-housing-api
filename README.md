@@ -11,7 +11,7 @@ bookings, reviews, JWT authentication with tenant / landlord roles.
 config/            Django settings, root urls, wsgi
 apps/
   urls.py          main API router — every app is connected here
-  common/          shared base errors and the exception handler
+  common/          shared base errors, exception handler, seed_demo command
   users/           custom user (login by email), roles, JWT auth
   listings/        listings CRUD, status, search, filters, ordering, pagination
   bookings/        bookings, overlap check, confirm / reject / cancel
@@ -51,6 +51,24 @@ Create an admin user:
 ```bash
 docker compose exec web python manage.py createsuperuser
 ```
+
+## Demo data
+
+```bash
+docker compose exec web python manage.py seed_demo          # create
+docker compose exec web python manage.py seed_demo --reset  # recreate
+```
+
+Creates 3 landlords, 4 tenants, 20 listings in 8 German cities, bookings in every status,
+reviews, views and search history. The data is the same on every run (fixed random seed).
+
+| Role     | Accounts                                                     |
+|----------|--------------------------------------------------------------|
+| landlord | `katrin@demo.example.com`, `thomas@…`, `aylin@…`             |
+| tenant   | `anna@demo.example.com`, `lukas@…`, `sofia@…`, `jonas@…`     |
+
+Password for all demo accounts: `DemoPass-2026` (change with `--password` or `DEMO_PASSWORD` in `.env`).
+Demo accounts are for local presentations only — do not seed a public server with the default password.
 
 ## Run locally without Docker (SQLite)
 
