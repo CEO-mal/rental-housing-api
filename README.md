@@ -13,6 +13,7 @@ apps/
   urls.py          main API router — every app is connected here
   common/          shared base errors and the exception handler
   users/           custom user (login by email), roles, JWT auth
+  listings/        listings CRUD, status, search, filters, ordering, pagination
 ```
 
 Every app follows the same layered layout:
@@ -22,6 +23,8 @@ Every app follows the same layered layout:
 | `choices/`     | enum classes (`TextChoices`)                                     |
 | `constants/`   | static values                                                    |
 | `dto/`         | DRF serializers: input validation and output format              |
+| `filters/`     | search / filter conditions and ordering                          |
+| `paginators/`  | pagination classes                                               |
 | `errors/`      | domain errors with HTTP status and error code                    |
 | `models/`      | database models                                                  |
 | `repositories/`| database queries only                                            |
@@ -74,8 +77,43 @@ DB_ENGINE=sqlite python manage.py test apps
 | POST   | `logout/`    | authenticated | blacklist the refresh token          |
 | GET    | `me/`        | authenticated | current user                         |
 
-Errors are returned in one format:
+### Listings — `/api/listings/`
+
+| Method       | Path            | Access              | Description                              |
+|--------------|-----------------|---------------------|------------------------------------------|
+| GET          | ``              | anyone              | search active listings (see parameters)  |
+| POST         | ``              | landlord            | create listing                           |
+| GET          | `my/`           | landlord            | own listings, including inactive         |
+| GET          | `{id}/`         | anyone / owner      | inactive listing is visible only to owner|
+| PUT / PATCH  | `{id}/`         | owner               | full / partial update                    |
+| DELETE       | `{id}/`         | owner               | delete                                   |
+| PATCH        | `{id}/status/`  | owner               | `{"is_active": false}` hide / show       |
+
+Search parameters (all optional, can be combined):
+
+| Parameter                 | Example                               | Meaning                                  |
+|---------------------------|---------------------------------------|------------------------------------------|
+| `search`                  | `search=balcony`                      | keywords in title or description         |
+| `location`                | `location=Kreuzberg`                  | city, district or postal code prefix     |
+| `price_min`, `price_max`  | `price_min=50&price_max=120`          | price per night, EUR                     |
+| `rooms_min`, `rooms_max`  | `rooms_min=2.5`                       | number of rooms (half rooms allowed)     |
+| `property_type`           | `property_type=room&property_type=studio` | one or several types: `apartment`, `house`, `studio`, `room`, `loft` |
+| `ordering`                | `ordering=-price`                     | `price`, `-price`, `created_at`, `-created_at` (default) |
+| `page`, `page_size`       | `page=2&page_size=20`                 | pagination, max page size 50             |
+
+## Errors
+
+All errors use one format; `details` is present for validation errors:
 
 ```json
-{"error": {"code": "email_exists", "message": "A user with this email already exists."}}
+{"error": {"code": "validation_error", "message": "Invalid data.",
+           "details": {"price_min": ["price_min cannot be greater than price_max."]}}}
 ```
+
+| Status | When                                              |
+|--------|---------------------------------------------------|
+| 400    | invalid data or query parameters                  |
+| 401    | no or invalid token                               |
+| 403    | wrong role or not the owner                       |
+| 404    | object not found or hidden                        |
+| 409    | conflict, e.g. email already registered           |
