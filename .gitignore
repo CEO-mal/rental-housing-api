@@ -6,6 +6,7 @@ venv/
 
 # Environment / secrets
 .env
+*.pem
 
 # Django
 db.sqlite3

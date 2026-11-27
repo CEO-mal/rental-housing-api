@@ -26,11 +26,11 @@ git push -u origin main
 | Setting        | Value                                                    |
 |----------------|----------------------------------------------------------|
 | Name           | `rental-housing-api`                                     |
-| AMI            | Ubuntu Server 24.04 LTS                                  |
+| AMI            | Ubuntu Server 24.04 or 26.04 LTS (64-bit x86)            |
 | Instance type  | `t2.micro` or `t3.micro` (Free Tier)                     |
 | Key pair       | create a new one, download the `.pem` file               |
 | Storage        | 20 GB gp3                                                |
-| Security group | SSH (22) — **My IP**; HTTP (80) — Anywhere               |
+| Security group | SSH (22) — **My IP**; **HTTP** (80) — Anywhere (not HTTPS/443) |
 
 Optional: **Elastic IP** (EC2 → Elastic IPs → Allocate → Associate) keeps the address after a stop/start.
 
@@ -81,6 +81,15 @@ docker compose -f docker-compose.prod.yml exec web python manage.py seed_demo --
 - `http://<PUBLIC_IP>/api/docs/` — Swagger
 - `http://<PUBLIC_IP>/admin/` — admin with styles (served by Nginx)
 - `http://<PUBLIC_IP>/api/listings/` — public listing search
+
+## Troubleshooting
+
+| Symptom | Cause / fix |
+|---|---|
+| Browser cannot reach `http://<IP>/`, but SSH works | Security group has no inbound rule for **HTTP (80)**. EC2 → Security Groups → Edit inbound rules → add HTTP, source Anywhere-IPv4. |
+| `curl localhost` on the server returns 400 | Expected: `ALLOWED_HOSTS` contains only the public IP. Use `curl -H "Host: <IP>" localhost/api/docs/`. |
+| Build or MySQL killed on a 1 GB instance | Swap is missing — run `sh deploy/ec2-setup.sh` again. |
+| `permission denied ... docker.sock` | Log out and in again after `ec2-setup.sh` (docker group). |
 
 ## Updating
 
