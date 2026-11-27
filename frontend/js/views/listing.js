@@ -1,8 +1,9 @@
 // Listing page: details, booking form, reviews (list + form).
 
+import { listingArt } from '../art.js';
 import { ApiError, api, session } from '../api.js';
 import { navigate } from '../router.js';
-import { date, esc, isoDate, price, rooms, showError, stars, toast, typeEmoji, typeLabel, withBusy } from '../ui.js';
+import { date, esc, isoDate, price, rooms, showError, stars, toast, typeLabel, withBusy } from '../ui.js';
 
 export async function listingView(container, { id }) {
   container.innerHTML = '<div class="loader">Loading…</div>';
@@ -23,7 +24,7 @@ export async function listingView(container, { id }) {
     <div class="listing-layout">
       <article class="card listing-main">
         <div class="listing-cover cover-${esc(listing.property_type)}">
-          <span class="cover-emoji big">${typeEmoji(listing.property_type)}</span>
+          ${listingArt(listing)}
         </div>
         <div class="card-body">
           <div class="card-meta">${esc(typeLabel(listing.property_type))} · ${esc(rooms(listing.rooms))}

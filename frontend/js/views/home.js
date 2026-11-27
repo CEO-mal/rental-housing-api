@@ -1,8 +1,9 @@
 // Home: search, filters, sorting, popular searches, listing cards, pagination.
 
+import { listingArt } from '../art.js';
 import { api } from '../api.js';
 import { navigate } from '../router.js';
-import { PROPERTY_TYPES, esc, price, rooms, showError, stars, typeEmoji, typeLabel } from '../ui.js';
+import { PROPERTY_TYPES, esc, price, rooms, showError, stars, typeLabel } from '../ui.js';
 
 const PAGE_SIZE = 9;
 
@@ -18,7 +19,7 @@ export function listingCard(listing) {
   return `
     <a class="card listing-card" href="#/listings/${listing.id}">
       <div class="card-cover cover-${esc(listing.property_type)}">
-        <span class="cover-emoji">${typeEmoji(listing.property_type)}</span>
+        ${listingArt(listing)}
         ${listing.is_active ? '' : '<span class="badge badge-hidden">Hidden</span>'}
       </div>
       <div class="card-body">
