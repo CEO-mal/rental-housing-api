@@ -36,6 +36,10 @@ Every app follows the same layered layout:
 | `permissions/` | DRF permission classes                                           |
 | `tests/`       | API tests                                                        |
 
+## Deployment
+
+Production on AWS EC2 (Nginx + Gunicorn + MySQL in Docker): see [DEPLOY.md](DEPLOY.md).
+
 ## Run with Docker (MySQL)
 
 ```bash
