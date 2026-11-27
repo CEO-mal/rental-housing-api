@@ -1,4 +1,4 @@
-# Production stack for AWS EC2: Nginx -> Gunicorn (Django) -> MySQL.
+# Production stack for AWS EC2: Nginx (website + proxy) -> Gunicorn (Django) -> MySQL.
 # Run: docker compose -f docker-compose.prod.yml up -d --build
 
 services:
@@ -46,6 +46,7 @@ services:
       - "${HTTP_PORT:-80}:80"
     volumes:
       - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./frontend:/usr/share/nginx/html:ro
       - static_data:/static:ro
     depends_on:
       - web

@@ -3,6 +3,8 @@
 Back-end for a housing rental platform in Germany: listings, search and filtering,
 bookings, reviews, JWT authentication with tenant / landlord roles.
 
+Includes **RosaRent** — a small pink website (plain HTML/CSS/JS in `frontend/`) on top of the API.
+
 **Stack:** Django 5.2 · Django REST Framework · SimpleJWT · MySQL 8 · Docker · AWS EC2
 
 ## Project structure
@@ -17,6 +19,7 @@ apps/
   bookings/        bookings, overlap check, confirm / reject / cancel
   reviews/         reviews and ratings, one per ended stay
   analytics/       search history, listing views, popular searches and listings
+frontend/          RosaRent website: index.html, css/, js/ (ES modules, no build step)
 ```
 
 Every app follows the same layered layout:
@@ -47,7 +50,8 @@ cp .env.example .env   # then fill in SECRET_KEY and passwords
 docker compose up -d --build
 ```
 
-- API: http://localhost:8000/api/
+- Website: http://localhost:8080/ (Nginx, same as in production)
+- API: http://localhost:8000/api/ (or http://localhost:8080/api/ through Nginx)
 - Swagger: http://localhost:8000/api/docs/
 
 Create an admin user:
