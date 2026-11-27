@@ -12,9 +12,16 @@ class OwnerShortDTO(serializers.Serializer):
 
 
 class ListingDTO(serializers.ModelSerializer):
-    """Output representation of a listing."""
+    """Output representation of a listing.
+
+    views_count / reviews_count / average_rating come from repository annotations;
+    a freshly created listing has no annotations, so defaults are used.
+    """
 
     owner = OwnerShortDTO(read_only=True)
+    views_count = serializers.SerializerMethodField()
+    reviews_count = serializers.SerializerMethodField()
+    average_rating = serializers.SerializerMethodField()
 
     class Meta:
         model = Listing
@@ -22,9 +29,20 @@ class ListingDTO(serializers.ModelSerializer):
             'id', 'owner', 'title', 'description',
             'city', 'district', 'postal_code',
             'price', 'rooms', 'property_type',
+            'views_count', 'reviews_count', 'average_rating',
             'is_active', 'created_at', 'updated_at',
         )
         read_only_fields = fields
+
+    def get_views_count(self, listing: Listing) -> int:
+        return getattr(listing, 'views_count', 0)
+
+    def get_reviews_count(self, listing: Listing) -> int:
+        return getattr(listing, 'reviews_count', 0)
+
+    def get_average_rating(self, listing: Listing) -> str | None:
+        value = getattr(listing, 'average_rating', None)
+        return f'{value:.2f}' if value is not None else None
 
 
 class ListingInputDTO(serializers.ModelSerializer):

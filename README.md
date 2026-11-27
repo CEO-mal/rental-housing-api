@@ -16,6 +16,7 @@ apps/
   listings/        listings CRUD, status, search, filters, ordering, pagination
   bookings/        bookings, overlap check, confirm / reject / cancel
   reviews/         reviews and ratings, one per ended stay
+  analytics/       search history, listing views, popular searches and listings
 ```
 
 Every app follows the same layered layout:
@@ -100,7 +101,7 @@ Search parameters (all optional, can be combined):
 | `price_min`, `price_max`  | `price_min=50&price_max=120`          | price per night, EUR                     |
 | `rooms_min`, `rooms_max`  | `rooms_min=2.5`                       | number of rooms (half rooms allowed)     |
 | `property_type`           | `property_type=room&property_type=studio` | one or several types: `apartment`, `house`, `studio`, `room`, `loft` |
-| `ordering`                | `ordering=-price`                     | `price`, `-price`, `created_at`, `-created_at` (default) |
+| `ordering`                | `ordering=-views_count`               | `price`, `-price`, `created_at`, `-created_at` (default), `-views_count`, `-reviews_count` |
 | `page`, `page_size`       | `page=2&page_size=20`                 | pagination, max page size 50             |
 
 ### Bookings — `/api/bookings/`
@@ -136,6 +137,23 @@ Business rules:
 
 Rules: a review needs a `confirmed` booking of this listing whose check-out date has come;
 every review is linked to one booking (unique), so one stay = one review.
+
+Every listing in responses has `views_count`, `reviews_count` and `average_rating`.
+
+### Analytics — `/api/analytics/`
+
+| Method | Path                 | Access        | Description                                               |
+|--------|----------------------|---------------|-----------------------------------------------------------|
+| GET    | `searches/popular/`  | anyone        | most frequent keywords, `?days=30&limit=10`               |
+| GET    | `searches/my/`       | authenticated | own search history grouped by keyword, `?limit=10`        |
+| DELETE | `searches/my/`       | authenticated | clear own search history                                  |
+| GET    | `listings/popular/`  | anyone        | active listings with most views in the period, `?days=30&limit=10` |
+
+What is recorded:
+
+- **search history** — every listing search with a non-empty `search` keyword (normalized: lower case,
+  single spaces); only the first page, so paging does not count the same search twice;
+- **views** — every opening of a listing's detail page; the owner's own views are not counted.
 
 ## Errors
 

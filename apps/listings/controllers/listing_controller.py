@@ -38,7 +38,8 @@ class ListingListCreateController(APIView):
     def get(self, request):
         query = ListingQueryDTO(data=request.query_params)
         query.is_valid(raise_exception=True)
-        listings = self.service.search(query.validated_data)
+        is_first_page = request.query_params.get('page') in (None, '', '1')
+        listings = self.service.search(query.validated_data, request.user, record_history=is_first_page)
 
         paginator = ListingPaginator()
         page = paginator.paginate_queryset(listings, request, view=self)
@@ -62,7 +63,7 @@ class ListingDetailController(APIView):
 
     @extend_schema(responses={200: ListingDTO})
     def get(self, request, listing_id: int):
-        listing = self.service.get_visible(listing_id, request.user)
+        listing = self.service.view(listing_id, request.user)
         return Response(ListingDTO(listing).data)
 
     @extend_schema(request=ListingInputDTO, responses={200: ListingDTO})

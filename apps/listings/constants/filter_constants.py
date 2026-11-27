@@ -14,6 +14,9 @@ ORDERING_MAP = {
     '-price': ('-price', '-created_at'),
     'created_at': ('created_at',),
     '-created_at': ('-created_at',),
+    # Popularity
+    '-views_count': ('-views_count', '-created_at'),
+    '-reviews_count': ('-reviews_count', '-created_at'),
 }
 DEFAULT_ORDERING = '-created_at'
 
