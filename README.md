@@ -15,6 +15,7 @@ apps/
   users/           custom user (login by email), roles, JWT auth
   listings/        listings CRUD, status, search, filters, ordering, pagination
   bookings/        bookings, overlap check, confirm / reject / cancel
+  reviews/         reviews and ratings, one per ended stay
 ```
 
 Every app follows the same layered layout:
@@ -124,6 +125,18 @@ Business rules:
 - a `pending` booking can be cancelled until check-in, a `confirmed` one until 2 days before check-in;
 - a booking is *completed* when it is `confirmed` and the check-out date has passed (derived, not stored).
 
+### Reviews
+
+| Method | Path                         | Access   | Description                                         |
+|--------|------------------------------|----------|-----------------------------------------------------|
+| GET    | `/api/listings/{id}/reviews/`| anyone   | reviews + `average_rating`, `reviews_count`; `?ordering=-created_at\|created_at\|-rating\|rating` |
+| POST   | `/api/listings/{id}/reviews/`| tenant   | `{"rating": 1-5, "text"}`                           |
+| PATCH  | `/api/reviews/{id}/`         | author   | change rating or text                               |
+| DELETE | `/api/reviews/{id}/`         | author   | delete review                                       |
+
+Rules: a review needs a `confirmed` booking of this listing whose check-out date has come;
+every review is linked to one booking (unique), so one stay = one review.
+
 ## Errors
 
 All errors use one format; `details` is present for validation errors:
@@ -137,6 +150,6 @@ All errors use one format; `details` is present for validation errors:
 |--------|---------------------------------------------------|
 | 400    | invalid data or query parameters                  |
 | 401    | no or invalid token                               |
-| 403    | wrong role or not the owner                       |
+| 403    | wrong role, not the owner / author, no ended stay for a review |
 | 404    | object not found or hidden                        |
 | 409    | conflict: email taken, dates booked, wrong status change, deadline passed |
