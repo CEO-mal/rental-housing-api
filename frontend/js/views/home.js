@@ -62,6 +62,10 @@ function toHash(filters) {
   return text ? `/?${text}` : '/';
 }
 
+// Set right before the page re-renders for new filters, so that the results are brought
+// into view once they load (on phones they sit below the hero and the filter panel).
+let scrollToResults = false;
+
 export async function homeView(container, _params, query) {
   const filters = filtersFromQuery(query);
 
@@ -106,7 +110,7 @@ export async function homeView(container, _params, query) {
               <option value="${value}" ${filters.ordering === value ? 'selected' : ''}>${label}</option>`).join('')}
           </select>
           <button class="btn btn-primary btn-block" type="submit">Apply</button>
-          <a class="btn btn-ghost btn-block" href="#/">Reset</a>
+          <a class="btn btn-ghost btn-block" href="#/" id="reset-filters">Reset</a>
         </form>
       </aside>
 
@@ -118,7 +122,19 @@ export async function homeView(container, _params, query) {
     </div>`;
 
   // Search bar and filter panel both update the URL; the router re-renders the page.
-  const apply = (changes) => navigate(toHash({ ...filters, ...changes, page: '1' }));
+  const showResults = () => container.querySelector('#results-head')
+    .scrollIntoView({ block: 'start' });
+
+  // Same URL -> no re-render, just scroll; new URL -> re-render, then scroll after loading.
+  const goTo = (hash) => {
+    if (window.location.hash.slice(1) === hash) {
+      showResults();
+    } else {
+      scrollToResults = true;
+      navigate(hash);
+    }
+  };
+  const apply = (changes) => goTo(toHash({ ...filters, ...changes, page: '1' }));
 
   container.querySelector('#search-form').addEventListener('submit', (event) => {
     event.preventDefault();
@@ -134,6 +150,17 @@ export async function homeView(container, _params, query) {
       rooms_min: form.get('rooms_min'), rooms_max: form.get('rooms_max'),
       property_type: form.getAll('property_type'), ordering: form.get('ordering'),
     });
+  });
+
+  container.querySelector('#reset-filters').addEventListener('click', (event) => {
+    event.preventDefault();
+    goTo('/');
+  });
+  container.querySelector('#pagination').addEventListener('click', (event) => {
+    const link = event.target.closest('a.page');
+    if (!link) return;
+    event.preventDefault();
+    goTo(link.getAttribute('href').slice(1));
   });
 
   loadPopular(container, apply);
@@ -179,5 +206,10 @@ async function loadResults(container, filters) {
   } catch (error) {
     results.innerHTML = `<div class="empty card">${esc(error.fullMessage || error.message)}</div>`;
     if (error.status !== 400) showError(error);
+  }
+
+  if (scrollToResults) {
+    scrollToResults = false;
+    container.querySelector('#results-head').scrollIntoView({ block: 'start' });
   }
 }

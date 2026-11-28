@@ -20,13 +20,18 @@ export function currentQuery() {
 }
 
 export function startRouter(container, notFound) {
+  let lastPath = null;
+
   async function render() {
     const [path = '/'] = (window.location.hash.slice(1) || '/').split('?');
     for (const { regex, keys, view } of routes) {
       const match = path.match(regex);
       if (match) {
         const params = Object.fromEntries(keys.map((key, i) => [key, decodeURIComponent(match[i + 1])]));
-        window.scrollTo(0, 0);
+        // Scroll to the top only when we open another page; a new query on the same page
+        // (filters, sorting, pagination) keeps the position and lets the view decide.
+        if (path !== lastPath) window.scrollTo(0, 0);
+        lastPath = path;
         await view(container, params, currentQuery());
         return;
       }

@@ -122,6 +122,7 @@ label { font-weight: 700; font-size: 0.9rem; }
 }
 .chip-link:hover { background: var(--white); }
 
+.results-head { scroll-margin-top: 96px; }
 .search-layout { display: grid; grid-template-columns: 270px 1fr; gap: 24px; align-items: start; }
 .filters { padding: 20px; position: sticky; top: 88px; }
 .filters form { display: flex; flex-direction: column; gap: 10px; }
